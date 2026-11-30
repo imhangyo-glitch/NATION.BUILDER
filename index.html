@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고대 지중해 국가 건설 시뮬레이션</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2b2418;--mute:#7a6d58;--line:#e2d8c2;--acc:#1f5f8b;--acc2:#b4532a;--bar:#d9cdb2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140f;--card:#211d15;--ink:#f0e8d6;--mute:#a79a82;--line:#3a3325;--acc:#6bb4e0;--acc2:#e58a5c;--bar:#3a3325;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17140f;--card:#211d15;--ink:#f0e8d6;--mute:#a79a82;--line:#3a3325;--acc:#6bb4e0;--acc2:#e58a5c;--bar:#3a3325;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 24px}
+h1{font-family:"Noto Serif KR",Georgia,serif;font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--mute);font-size:.92rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.pool{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pool b{font-size:1.6rem;color:var(--acc)}
+.pool.zero b{color:var(--acc2)}
+.meter{height:8px;border-radius:8px;background:var(--bar);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.f{padding:12px 0;border-top:1px solid var(--line)}
+.f:first-child{border-top:0}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fh strong{font-size:1.02rem}
+.fh small{color:var(--mute);font-size:.8rem}
+.row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.row input[type=range]{flex:1;min-width:0;accent-color:var(--acc);height:44px}
+.val{min-width:38px;text-align:right;font-weight:700;font-size:1.15rem;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:48px}
+.pm{width:48px;height:48px;padding:0;font-size:1.3rem;flex:none;touch-action:manipulation}
+.hero{width:100%;height:auto;display:block;border-radius:14px;margin-bottom:14px;border:1px solid var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+#play .btns{position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.go{font-size:1.05rem}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700;flex:1;padding:12px}
+.go:disabled{opacity:.4;cursor:not-allowed}
+.hide{display:none}
+.tag{display:inline-block;font-size:.78rem;color:var(--acc2);border:1px solid var(--acc2);border-radius:99px;padding:1px 10px;margin-bottom:6px}
+.end h2{font-family:"Noto Serif KR",Georgia,serif;font-size:1.5rem;margin:2px 0 8px}
+.end p{margin:8px 0}
+.lbl{font-weight:700;color:var(--acc)}
+.bars .b{display:grid;grid-template-columns:96px 1fr 36px;gap:8px;align-items:center;font-size:.9rem;margin:5px 0}
+.bars .t{height:12px;background:var(--bar);border-radius:6px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--acc)}
+.bars .low i{background:var(--acc2)}
+.note{font-size:.8rem;color:var(--mute);margin-top:18px}
+.q{background:var(--bg);border-left:3px solid var(--acc);padding:10px 12px;border-radius:6px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🏛️ 국가 건설 시뮬레이션</h1>
+<p class="sub">기원전 5세기, 지중해. 당신은 새로운 폴리스의 지도자입니다. 200포인트를 다섯 요소에 배분해 나만의 국가를 세우세요.</p>
+
+<div id="play">
+  <div class="card pool" id="pool">
+    <div><div style="font-size:.85rem;color:var(--mute)">남은 포인트</div><b id="rem">200</b> <span style="color:var(--mute)">/ 200</span></div>
+    <div style="flex:1"><div class="meter"><i id="mt" style="width:0"></i></div></div>
+  </div>
+  <div class="card" id="list"></div>
+  <div class="btns">
+    <button id="even">균등 분배</button>
+    <button id="reset">초기화</button>
+    <button class="go" id="build" disabled>국가 건설하기</button>
+  </div>
+</div>
+
+<div id="result" class="hide"></div>
+<p class="note">※ 이 게임은 국가 운영 요소를 이해하기 위한 단순화된 시뮬레이션이며, 결과가 실제 역사적 국가의 흥망성쇠를 그대로 재현하는 것은 아닙니다.</p>
+</div>
+
+<script>
+const TOTAL=200;
+// 요소 이름은 여기서 쉽게 바꿀 수 있습니다.
+const F=[
+ {n:'재정',i:'💰',d:'세금·무역·국고',weak:'재정이 바닥나 군대와 관리들의 급료를 줄 수 없었습니다.'},
+ {n:'군사력',i:'⚔️',d:'시민군·함대·방어',weak:'방어력이 약해 이웃 폴리스와 외세의 침입에 취약했습니다.'},
+ {n:'국민의 지지도',i:'🗳️',d:'시민의 신뢰·정치 참여',weak:'시민의 신뢰가 낮아 내부 분열과 정변의 위험이 컸습니다.'},
+ {n:'인재 양성',i:'🎓',d:'교육·학문·지도자 육성',weak:'유능한 지도자와 전문가가 부족해 정책 판단이 흔들렸습니다.'},
+ {n:'외교력',i:'🤝',d:'동맹·협상·교류',weak:'동맹이 없어 위기 때 도와줄 이웃이 없었습니다.'}
+];
+const v=F.map(()=>0);
+const $=id=>document.getElementById(id);
+const rem=()=>TOTAL-v.reduce((a,b)=>a+b,0);
+
+function build(){
+  $('list').innerHTML=F.map((f,i)=>`<div class="f"><div class="fh"><strong>${f.i} ${f.n}</strong><small>${f.d}</small></div>
+  <div class="row"><button class="pm" data-i="${i}" data-d="-5">−</button><input type="range" min="0" max="${TOTAL}" step="1" value="0" data-i="${i}"><button class="pm" data-i="${i}" data-d="5">+</button><span class="val" id="v${i}">0</span></div></div>`).join('');
+  $('list').querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>set(+el.dataset.i,+el.value)));
+  $('list').querySelectorAll('.pm').forEach(el=>el.addEventListener('click',()=>set(+el.dataset.i,v[+el.dataset.i]+(+el.dataset.d))));
+}
+function set(i,x){
+  x=Math.max(0,Math.min(x,v[i]+rem()));
+  v[i]=x;render();
+}
+function render(){
+  const r=rem();
+  $('rem').textContent=r;$('mt').style.width=((TOTAL-r)/TOTAL*100)+'%';
+  $('pool').classList.toggle('zero',r===0);
+  document.querySelectorAll('#list input').forEach((el,i)=>{el.value=v[i];$('v'+i).textContent=v[i]});
+  $('build').disabled=r!==0;
+}
+
+const PAIR={
+ '0-1':['해상 제국형','풍부한 재정으로 강한 함대를 유지하는 국가입니다. 교역로를 지배하며 번영하지만, 정복과 유지 비용이 끝없이 늘어납니다.','델로스 동맹의 공금으로 해군을 키운 아테네를 떠올려 보세요.'],
+ '0-4':['무역 연맹형','돈과 외교 감각으로 여러 도시와 교역망을 엮은 국가입니다. 전쟁 없이도 부유하지만, 위기가 오면 스스로 지킬 힘이 부족합니다.','상업과 중계무역으로 번성한 도시국가들이 이런 길을 걸었습니다.'],
+ '0-2':['번영하는 시민 공동체','풍족한 재정을 시민에게 나누어 지지를 얻은 국가입니다. 살기는 좋지만 외부의 위협에는 둔감해지기 쉽습니다.','공공 건축과 축제에 재정을 쓴 페리클레스 시대의 한 단면과 닮았습니다.'],
+ '0-3':['학문 후원 도시형','재정으로 학자와 예술가를 후원하는 문화 중심지입니다. 지식은 꽃피지만 군사·정치 기반이 약해 외세에 휘둘릴 수 있습니다.','학문 후원으로 이름을 떨친 헬레니즘 시대 도시들이 비슷합니다.'],
+ '1-4':['패권 동맹형','강한 군사력에 동맹 네트워크를 더해 지역을 이끄는 국가입니다. 안보는 튼튼하지만 맹주에 대한 불만이 쌓이면 동맹이 갈라집니다.','스파르타가 이끈 펠로폰네소스 동맹이 이런 모습이었습니다.'],
+ '1-2':['시민군 폴리스형','시민이 곧 병사인 국가입니다. 단결력과 방어력이 높지만, 전쟁이 길어지면 경제와 생업이 무너집니다.','그리스 폴리스의 시민 중장보병 체제와 닮았습니다.'],
+ '1-3':['전략가의 국가형','뛰어난 지휘관과 전술가를 길러 소수 정예로 싸우는 국가입니다. 효율은 높지만 재정과 민심이 받쳐 주지 못하면 오래 가지 못합니다.','군사 개혁으로 급성장한 나라들이 이런 길을 걸었습니다.'],
+ '2-4':['평화로운 연합 공동체형','시민의 신뢰와 폭넓은 외교로 안정적으로 유지되는 국가입니다. 갈등은 적지만 힘의 공백이 생기면 강대국에 흡수될 수 있습니다.','강대국 사이에서 균형을 잡던 중소 폴리스들의 생존 전략입니다.'],
+ '3-4':['문화 사절 도시형','교육받은 외교관과 학자로 영향력을 넓히는 국가입니다. 소프트파워는 강하지만 힘의 뒷받침이 없으면 말뿐이 될 수 있습니다.','철학과 연설, 설득의 힘이 중요했던 그리스 정치 문화와 닿아 있습니다.'],
+ '2-3':['민주 학술 폴리스형','시민이 토론하고 인재가 정책을 이끄는 국가입니다. 정치 수준은 높지만 결정이 느리고 안보와 재정이 약점입니다.','광장에서 토론하던 아테네 민주정의 이상적인 모습입니다.']
+};
+const SINGLE=[
+ ['황금 상인의 도시','국고는 가득하지만 방어를 용병과 돈에 의존합니다. 부는 외부의 탐욕을 부르고, 돈이 마르는 순간 충성도 끝납니다.','상업이 번성한 도시국가는 부유했지만 스스로를 지키기 어려웠습니다.'],
+ ['철의 폴리스','압도적인 군사력으로 이웃을 압도하지만, 경제와 교육이 뒤처지고 시민의 피로가 쌓여 장기적으로 활력을 잃습니다.','시민 전체를 군인으로 키운 스파르타가 대표적입니다. 강했지만 변화에는 느렸습니다.'],
+ ['광장의 폴리스','시민의 단결은 최고지만 모두의 의견을 모으다 결정이 늦어지고, 재정과 안보가 따라주지 못합니다.','직접 민주정은 참여를 높였지만 위기 대응에서는 혼란도 있었습니다.'],
+ ['철학자의 도시','학문과 예술이 만개해 후대에 이름을 남기지만, 현실의 군사·재정 기반이 없어 이웃의 먹잇감이 됩니다.','문화가 아무리 찬란해도 국가를 지킬 힘이 없으면 오래 유지되기 어렵습니다.'],
+ ['동맹의 중심국','외교로 모든 일을 풀려 하지만, 자체 힘이 없어 동맹이 흔들리면 함께 무너집니다.','동맹이 맹주에게 등을 돌린 순간 델로스 동맹도 흔들렸습니다.']
+];
+function ending(){
+  const idx=[0,1,2,3,4].sort((a,b)=>v[b]-v[a]||a-b);
+  const max=v[idx[0]],min=v[idx[4]];
+  if(max>=70) return {tag:'한 가지에 집중한 국가',e:SINGLE[idx[0]],m:[idx[0]]};
+  if(max-min<=25) return {tag:'균형 잡힌 국가',m:['t'],e:['페리클레스의 전성기','다섯 요소가 조화를 이루어 안정적으로 성장하는 국가입니다. 눈에 띄는 약점이 없어 위기에도 유연하게 대응합니다.','페르시아 전쟁 이후 아테네가 번영한 시기처럼, 여러 요소가 함께 받쳐 줄 때 국가는 전성기를 맞습니다.']};
+  const k=[idx[0],idx[1]].sort((a,b)=>a-b).join('-');
+  return {tag:'두 요소가 이끄는 국가',e:PAIR[k],m:[idx[0],idx[1]]};
+}
+
+const MO={
+0:'<circle cx="50" cy="50" r="34" fill="#e0b43c" stroke="#a77d12" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="#a77d12" stroke-width="2"/><text x="50" y="62" text-anchor="middle" font-size="32" font-weight="700" fill="#8a600a">Α</text>',
+1:'<path d="M28 22H72V54Q72 78 50 90Q28 78 28 54Z" fill="#9c3d2b" stroke="#5e1f14" stroke-width="4"/><path d="M50 22V90M28 50H72" stroke="#e8c98a" stroke-width="4"/>',
+2:'<g fill="#3d7a9c"><circle cx="26" cy="38" r="10"/><circle cx="50" cy="32" r="11"/><circle cx="74" cy="38" r="10"/><path d="M10 78Q10 54 26 54Q42 54 42 78ZM34 80Q34 48 50 48Q66 48 66 80ZM58 78Q58 54 74 54Q90 54 90 78Z"/></g>',
+3:'<rect x="22" y="22" width="56" height="60" rx="8" fill="#f3e6c0" stroke="#8a6a2a" stroke-width="4"/><path d="M32 38H68M32 50H68M32 62H56" stroke="#8a6a2a" stroke-width="4" stroke-linecap="round"/>',
+4:'<path d="M12 62H88L74 82H26Z" fill="#7a4a2a"/><path d="M50 14V62" stroke="#5a3a20" stroke-width="4"/><path d="M52 18L82 56H52Z" fill="#f5efe0" stroke="#999" stroke-width="2"/><path d="M48 26L22 56H48Z" fill="#e9dfc7"/>',
+t:'<path d="M8 36L50 12L92 36Z" fill="#efe6d2" stroke="#b9a77c" stroke-width="3"/><g fill="#efe6d2" stroke="#b9a77c" stroke-width="2"><rect x="12" y="40" width="12" height="42"/><rect x="32" y="40" width="12" height="42"/><rect x="52" y="40" width="12" height="42"/><rect x="72" y="40" width="12" height="42"/></g><rect x="6" y="82" width="88" height="8" fill="#d8ccaa"/>'
+};
+const SKY={0:['#f6d98b','#f0a95a'],1:['#e9a38c','#a8483a'],2:['#bcd9ea','#7fb0d0'],3:['#d9cdea','#9d8ac4'],4:['#bfe3e6','#6fb2c0'],t:['#fbe3a8','#f3a96b']};
+function hero(m){
+  const c=SKY[m[0]],one=m.length===1;
+  const pos=one?[[180,1.45]]:[[105,1.05],[255,1.05]];
+  const ic=m.map((k,j)=>{const [x,s]=pos[j];return `<g transform="translate(${x-50*s} ${150-90*s}) scale(${s})">${MO[k]}</g>`}).join('');
+  return `<svg class="hero" viewBox="0 0 360 190" role="img" aria-label="엔딩 일러스트"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="360" height="190" fill="url(#sk)"/><circle cx="310" cy="40" r="18" fill="#fff6d6" opacity=".85"/><g opacity=".22" transform="translate(10 62) scale(.95)">${MO.t}</g><rect y="150" width="360" height="40" fill="#2f6f8f"/><path d="M0 160Q30 152 60 160T120 160T180 160T240 160T300 160T360 160V190H0Z" fill="#3b86a8" opacity=".8"/>${ic}</svg>`;
+}
+$('build').onclick=()=>{
+  const {tag,e,m}=ending();
+  const min=Math.min(...v),lows=v.map((x,i)=>x<=15?i:-1).filter(i=>i>=0);
+  const warn=lows.length?lows.map(i=>`<p>⚠️ <b>${F[i].n}</b> ${v[i]}점 — ${F[i].weak}</p>`).join(''):'<p>눈에 띄게 비어 있는 요소가 없어 큰 약점은 없습니다. 다만 한 가지를 잘 키울수록 다른 요소가 줄어드는 상충관계는 늘 존재합니다.</p>';
+  $('result').innerHTML=`${hero(m)}<div class="card end"><span class="tag">${tag}</span><h2>${e[0]}</h2><p>${e[1]}</p><p><span class="lbl">역사 속 연결</span><br>${e[2]}</p></div>
+  <div class="card bars"><div class="lbl" style="margin-bottom:6px">나의 포인트 배분</div>${F.map((f,i)=>`<div class="b ${v[i]<=15?'low':''}"><span>${f.i} ${f.n}</span><div class="t"><i style="width:${v[i]/TOTAL*100}%"></i></div><b>${v[i]}</b></div>`).join('')}</div>
+  <div class="card"><div class="lbl">피드백</div>${warn}<div class="q">💬 내 국가는 왜 이 엔딩에 도달했을까? 국가가 오래 유지되려면 어떤 요소가 가장 중요하다고 생각하나요?</div></div>
+  <div class="btns"><button class="go" id="again">다시 건설하기</button></div>`;
+  $('play').classList.add('hide');$('result').classList.remove('hide');
+  $('again').onclick=()=>{v.fill(0);render();$('result').classList.add('hide');$('play').classList.remove('hide');window.scrollTo(0,0)};
+  window.scrollTo(0,0);
+};
+$('reset').onclick=()=>{v.fill(0);render()};
+$('even').onclick=()=>{v.fill(40);render()};
+build();render();
+</script>
+</body>
+</html>
